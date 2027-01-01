@@ -11,6 +11,12 @@
   </p>
 
   <p>
+    <strong>Live Demo (Isolated Mock Mode):</strong>
+    <a href="https://budgetflow-ai.vercel.app"><strong>https://budgetflow-ai.vercel.app</strong></a>
+  </p>
+
+  <p>
+    <a href="https://budgetflow-ai.vercel.app"><img src="https://img.shields.io/badge/Live%20Demo-budgetflow--ai.vercel.app-00DFA2?style=flat-square&logo=vercel&logoColor=041310" alt="Live Demo" /></a>
     <a href="https://github.com/aaditya125/budgetflow-ai/actions"><img src="https://img.shields.io/badge/CI-GitHub%20Actions-00DFA2?style=flat-square&logo=githubactions&logoColor=041310" alt="CI" /></a>
     <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11+" />
     <img src="https://img.shields.io/badge/FastAPI-0.115%2B-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
