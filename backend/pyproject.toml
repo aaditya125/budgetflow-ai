@@ -9,11 +9,6 @@ description = "BudgetFlow AI local-first AI cost management gateway backend"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "aaditya125", email = "aadityaamitsingh@gmail.com" }]
-
-[project.urls]
-Homepage = "https://github.com/aaditya125/budgetflow-ai"
-Repository = "https://github.com/aaditya125/budgetflow-ai"
-Issues = "https://github.com/aaditya125/budgetflow-ai/issues"
 dependencies = [
     "fastapi>=0.115.0,<1.0.0",
     "uvicorn[standard]>=0.32.0,<1.0.0",
@@ -31,6 +26,11 @@ dev = [
     "pytest-asyncio>=0.24.0,<1.0.0",
     "ruff>=0.8.0,<1.0.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/aaditya125/budgetflow-ai"
+Repository = "https://github.com/aaditya125/budgetflow-ai"
+Issues = "https://github.com/aaditya125/budgetflow-ai/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["app"]

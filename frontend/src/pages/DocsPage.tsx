@@ -43,20 +43,30 @@ export const DocsPage: React.FC = () => (
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <a
-            href="http://127.0.0.1:8000/docs"
+            href={
+              import.meta.env.VITE_STATIC_DEMO === "true"
+                ? "https://github.com/aaditya125/budgetflow-ai/blob/main/docs/api.md"
+                : "http://127.0.0.1:8000/docs"
+            }
             target="_blank"
             rel="noreferrer"
             className="bf-btn-secondary text-xs"
           >
-            Swagger UI <ExternalLink className="h-3.5 w-3.5" />
+            {import.meta.env.VITE_STATIC_DEMO === "true" ? "API Reference" : "Swagger UI"}{" "}
+            <ExternalLink className="h-3.5 w-3.5" />
           </a>
           <a
-            href="http://127.0.0.1:8000/redoc"
+            href={
+              import.meta.env.VITE_STATIC_DEMO === "true"
+                ? "https://github.com/aaditya125/budgetflow-ai"
+                : "http://127.0.0.1:8000/redoc"
+            }
             target="_blank"
             rel="noreferrer"
             className="bf-btn-secondary text-xs"
           >
-            ReDoc <ExternalLink className="h-3.5 w-3.5" />
+            {import.meta.env.VITE_STATIC_DEMO === "true" ? "GitHub Repo" : "ReDoc"}{" "}
+            <ExternalLink className="h-3.5 w-3.5" />
           </a>
         </div>
       </div>

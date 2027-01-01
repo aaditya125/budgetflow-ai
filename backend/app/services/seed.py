@@ -497,8 +497,26 @@ def seed_demo_data(db: Session, *, force_reset: bool = False) -> tuple[int, int]
     )
     if current_sum > 0:
         month_ratio = Decimal(target_monthly_nano) / Decimal(current_sum)
-        # Keep prior-month chart bars on a realistic daily scale (~₹45-₹150/day)
-        prior_ratio = Decimal("0.045")
+        # Keep prior-month chart bars on a realistic daily scale (~₹55-₹155/day)
+        prior_rows_sum = (
+            db.scalar(
+                select(func.coalesce(func.sum(RequestLog.actual_cost_nano_usd), 0)).where(
+                    RequestLog.is_demo.is_(True),
+                    RequestLog.is_local.is_(False),
+                    RequestLog.status == "completed",
+                )
+            )
+            or 0
+        )
+        prior_only = max(0, int(prior_rows_sum) - int(current_sum))
+        if prior_only > 0:
+            # Target ~₹95/day * 6 prior days = ~₹570 in USD
+            target_prior_nano = int(
+                (Decimal("570") / usd_to_inr) * Decimal("1000000000")
+            )
+            prior_ratio = Decimal(target_prior_nano) / Decimal(prior_only)
+        else:
+            prior_ratio = month_ratio
         demo_reqs = list(
             db.scalars(
                 select(RequestLog).where(

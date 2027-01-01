@@ -16,8 +16,10 @@ import type {
   RoutingSettings,
   UsageSummary,
 } from "../types/api";
+import { demoEngine } from "./demoEngine";
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") ?? "";
+const STATIC_DEMO = import.meta.env.VITE_STATIC_DEMO === "true";
 
 export class ApiError extends Error {
   status: number;
@@ -70,21 +72,36 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  health: () => request<HealthResponse>("/health"),
+  health: () => (STATIC_DEMO ? Promise.resolve(demoEngine.health()) : request<HealthResponse>("/health")),
 
-  getSummary: (mode: DataMode) => request<UsageSummary>(`/api/v1/usage/summary?mode=${mode}`),
+  getSummary: (mode: DataMode) =>
+    STATIC_DEMO
+      ? Promise.resolve(demoEngine.getSummary(mode))
+      : request<UsageSummary>(`/api/v1/usage/summary?mode=${mode}`),
 
   getDailyUsage: (mode: DataMode, days = 7) =>
-    request<DailySpendPoint[]>(`/api/v1/usage/daily?mode=${mode}&days=${days}`),
+    STATIC_DEMO
+      ? Promise.resolve(demoEngine.getDailyUsage(mode, days))
+      : request<DailySpendPoint[]>(`/api/v1/usage/daily?mode=${mode}&days=${days}`),
 
   getDistribution: (mode: DataMode) =>
-    request<DistributionSlice[]>(`/api/v1/usage/distribution?mode=${mode}`),
+    STATIC_DEMO
+      ? Promise.resolve(demoEngine.getDistribution(mode))
+      : request<DistributionSlice[]>(`/api/v1/usage/distribution?mode=${mode}`),
 
-  generate: (payload: GeneratePayload) =>
-    request<GenerateResponse>("/api/v1/generate", {
+  generate: (payload: GeneratePayload) => {
+    if (STATIC_DEMO) {
+      const outcome = demoEngine.generate(payload);
+      if (!outcome.ok) {
+        return Promise.reject(new ApiError(outcome.message, outcome.status, outcome.code));
+      }
+      return Promise.resolve(outcome.data);
+    }
+    return request<GenerateResponse>("/api/v1/generate", {
       method: "POST",
       body: JSON.stringify(payload),
-    }),
+    });
+  },
 
   listRequests: (params: {
     mode: DataMode;
@@ -97,6 +114,9 @@ export const api = {
     date_from?: string;
     date_to?: string;
   }) => {
+    if (STATIC_DEMO) {
+      return Promise.resolve(demoEngine.listRequests(params));
+    }
     const qs = new URLSearchParams();
     qs.set("mode", params.mode);
     if (params.page) qs.set("page", String(params.page));
@@ -110,38 +130,57 @@ export const api = {
     return request<PaginatedRequests>(`/api/v1/requests?${qs.toString()}`);
   },
 
-  getRequestDetail: (id: string) => request<RequestLogDetail>(`/api/v1/requests/${id}`),
+  getRequestDetail: (id: string) =>
+    STATIC_DEMO
+      ? Promise.resolve(demoEngine.getRequestDetail(id))
+      : request<RequestLogDetail>(`/api/v1/requests/${id}`),
 
-  listBudgets: (mode: DataMode) => request<BudgetItem[]>(`/api/v1/budgets?mode=${mode}`),
+  listBudgets: (mode: DataMode) =>
+    STATIC_DEMO
+      ? Promise.resolve(demoEngine.listBudgets(mode))
+      : request<BudgetItem[]>(`/api/v1/budgets?mode=${mode}`),
 
   createBudget: (payload: BudgetCreatePayload) =>
-    request<BudgetItem>("/api/v1/budgets", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
+    STATIC_DEMO
+      ? Promise.resolve(demoEngine.createBudget(payload))
+      : request<BudgetItem>("/api/v1/budgets", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }),
 
   updateBudget: (id: string, payload: Partial<BudgetCreatePayload>) =>
-    request<BudgetItem>(`/api/v1/budgets/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify(payload),
-    }),
+    STATIC_DEMO
+      ? Promise.resolve(demoEngine.updateBudget(id, payload))
+      : request<BudgetItem>(`/api/v1/budgets/${id}`, {
+          method: "PATCH",
+          body: JSON.stringify(payload),
+        }),
 
   deleteBudget: (id: string) =>
-    request<void>(`/api/v1/budgets/${id}`, { method: "DELETE" }),
+    STATIC_DEMO
+      ? Promise.resolve(demoEngine.deleteBudget(id))
+      : request<void>(`/api/v1/budgets/${id}`, { method: "DELETE" }),
 
-  listProviders: () => request<ProviderItem[]>("/api/v1/providers"),
+  listProviders: () =>
+    STATIC_DEMO ? Promise.resolve(demoEngine.listProviders()) : request<ProviderItem[]>("/api/v1/providers"),
 
   updateProvider: (id: string, payload: { base_url?: string; enabled?: boolean; timeout_seconds?: number }) =>
-    request<ProviderItem>(`/api/v1/providers/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify(payload),
-    }),
+    STATIC_DEMO
+      ? Promise.resolve(demoEngine.updateProvider(id, payload))
+      : request<ProviderItem>(`/api/v1/providers/${id}`, {
+          method: "PATCH",
+          body: JSON.stringify(payload),
+        }),
 
   testProvider: (id: string) =>
-    request<ProviderTestResult>(`/api/v1/providers/${id}/test`, { method: "POST" }),
+    STATIC_DEMO
+      ? Promise.resolve(demoEngine.testProvider(id))
+      : request<ProviderTestResult>(`/api/v1/providers/${id}/test`, { method: "POST" }),
 
   listModels: (includeDemo = true) =>
-    request<ModelItem[]>(`/api/v1/models?include_demo=${includeDemo}`),
+    STATIC_DEMO
+      ? Promise.resolve(demoEngine.listModels())
+      : request<ModelItem[]>(`/api/v1/models?include_demo=${includeDemo}`),
 
   updateModel: (
     id: string,
@@ -153,10 +192,12 @@ export const api = {
       max_output_tokens?: number;
     }
   ) =>
-    request<ModelItem>(`/api/v1/models/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify(payload),
-    }),
+    STATIC_DEMO
+      ? Promise.resolve(demoEngine.updateModel(id, payload))
+      : request<ModelItem>(`/api/v1/models/${id}`, {
+          method: "PATCH",
+          body: JSON.stringify(payload),
+        }),
 
   createModel: (payload: {
     provider_id: string;
@@ -175,15 +216,19 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  getRouting: () => request<RoutingSettings>("/api/v1/routing"),
+  getRouting: () =>
+    STATIC_DEMO ? Promise.resolve(demoEngine.getRouting()) : request<RoutingSettings>("/api/v1/routing"),
 
   updateRouting: (payload: Partial<RoutingSettings>) =>
-    request<RoutingSettings>("/api/v1/routing", {
-      method: "PUT",
-      body: JSON.stringify(payload),
-    }),
+    STATIC_DEMO
+      ? Promise.resolve(demoEngine.updateRouting(payload))
+      : request<RoutingSettings>("/api/v1/routing", {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        }),
 
-  getSettings: () => request<AppSettings>("/api/v1/settings"),
+  getSettings: () =>
+    STATIC_DEMO ? Promise.resolve(demoEngine.getSettings()) : request<AppSettings>("/api/v1/settings"),
 
   updateSettings: (
     payload: Partial<{
@@ -196,20 +241,26 @@ export const api = {
       theme: "dark" | "light";
     }>
   ) =>
-    request<AppSettings>("/api/v1/settings", {
-      method: "PUT",
-      body: JSON.stringify(payload),
-    }),
+    STATIC_DEMO
+      ? Promise.resolve(demoEngine.updateSettings(payload))
+      : request<AppSettings>("/api/v1/settings", {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        }),
 
   seedDemo: (resetFirst = false) =>
-    request<{ status: string; message: string; demo_requests: number; demo_budgets: number }>(
-      `/api/v1/demo/seed?reset_first=${resetFirst}`,
-      { method: "POST" }
-    ),
+    STATIC_DEMO
+      ? Promise.resolve(demoEngine.seedDemo())
+      : request<{ status: string; message: string; demo_requests: number; demo_budgets: number }>(
+          `/api/v1/demo/seed?reset_first=${resetFirst}`,
+          { method: "POST" }
+        ),
 
   resetDemo: () =>
-    request<{ status: string; message: string; demo_requests: number; demo_budgets: number }>(
-      "/api/v1/demo/reset",
-      { method: "POST" }
-    ),
+    STATIC_DEMO
+      ? Promise.resolve(demoEngine.resetDemo())
+      : request<{ status: string; message: string; demo_requests: number; demo_budgets: number }>(
+          "/api/v1/demo/reset",
+          { method: "POST" }
+        ),
 };
