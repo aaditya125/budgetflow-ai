@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "budgetflow-ai"
+version = "0.1.0"
+description = "Official Python SDK for the BudgetFlow AI local-first AI cost management gateway"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "aaditya125", email = "aadityaamitsingh@gmail.com" }]
+
+[project.urls]
+Homepage = "https://github.com/aaditya125/budgetflow-ai"
+Repository = "https://github.com/aaditya125/budgetflow-ai"
+Issues = "https://github.com/aaditya125/budgetflow-ai/issues"
+dependencies = [
+    "httpx>=0.27.0,<1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0,<9.0.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["budgetflow"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,14 @@
+name: Feature Request
+description: Propose a new feature, provider adapter, or routing policy
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem & proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
